@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alat Optik: Eksplorasi Mata & Game Interaktif</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Library Animasi AOS -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            color: #1e293b;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Hiasan Latar Belakang */
+        .bg-decoration {
+            position: fixed;
+            z-index: -1;
+            filter: blur(80px);
+            border-radius: 50%;
+            opacity: 0.5;
+        }
+
+        .glass-container {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.05);
+            position: relative;
+            z-index: 10;
+        }
+
+        .eye-part {
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            stroke-width: 1.5;
+        }
+
+        .eye-part:hover {
+            filter: drop-shadow(0 0 12px rgba(59, 130, 246, 0.6));
+            stroke-width: 3;
+            stroke: #3b82f6;
+            transform: scale(1.03);
+        }
+
+        .pulse-light {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.4; transform: scale(0.95); }
+            50% { opacity: 1; transform: scale(1.05); }
+            100% { opacity: 0.4; transform: scale(0.95); }
+        }
+
+        .defect-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+        }
+
+        canvas {
+            width: 100%;
+            height: auto;
+            border-radius: 12px;
+            background: #f8fafc;
+        }
+
+        .game-screen {
+            background: #0f172a;
+            border-radius: 2rem;
+            position: relative;
+            overflow: hidden;
+            aspect-ratio: 16/9;
+            width: 100%;
+            border: 4px solid #1e293b;
+        }
+
+        .btn-lens {
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 2px solid #e2e8f0;
+        }
+        .btn-lens.active {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+            color: #1e40af;
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.2);
+        }
+
+        .info-card {
+            background: linear-gradient(to right bottom, #ffffff, #f1f5f9);
+            border-left: 4px solid #3b82f6;
+            transition: transform 0.2s;
+        }
+        .info-card:hover { transform: translateY(-2px); }
+
+        /* Hiasan Elemen Mengambang */
+        .float-decoration {
+            animation: floating 6s ease-in-out infinite;
+        }
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* Hiasan Titik-Titik */
+        .dot-pattern {
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 dot-pattern">
+
+    <!-- Dekorasi Latar Belakang Abstrak -->
+    <div class="bg-decoration w-96 h-96 bg-blue-200 top-0 -left-20"></div>
+    <div class="bg-decoration w-80 h-80 bg-indigo-200 bottom-0 -right-20"></div>
+
+    <div class="max-w-6xl mx-auto glass-container p-6 md:p-12">
+        
+        <!-- Nama Pembuat di Pojok Kiri Atas -->
+        <div class="absolute top-6 left-8 md:top-10 md:left-12 z-50">
+            <div class="flex items-center gap-2 px-4 py-2 bg-white/40 backdrop-blur-md rounded-2xl border border-white/60 shadow-sm hover:shadow-md transition-all group">
+                <span class="text-[10px] font-black uppercase tracking-widest text-slate-400 group-hover:text-blue-500 transition-colors">By</span>
+                <span class="text-sm font-bold text-slate-700 tracking-tight">Pradipta</span>
+                <div class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></div>
+            </div>
+        </div>
+
+        <!-- Header -->
+        <header class="text-center mb-16 relative" data-aos="fade-down" data-aos-duration="1000">
+            <div class="absolute -top-6 left-1/2 -translate-x-1/2 float-decoration">
+                <span class="text-4xl">✨</span>
+            </div>
+            <span class="inline-block px-4 py-1.5 bg-blue-600 text-white rounded-full text-[10px] font-black uppercase mb-4 tracking-[0.2em] shadow-lg shadow-blue-200">
+                Visual Learning Exp
+            </span>
+            <h1 class="text-4xl md:text-6xl font-extrabold text-slate-900 tracking-tight">
+                Mata: <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 italic">Alat Optik Alami</span>
+            </h1>
+            <p class="mt-4 text-slate-500 max-w-2xl mx-auto font-medium">
+                Eksplorasi anatomi, gangguan penglihatan, dan uji pengetahuanmu melalui game simulasi optik yang interaktif.
+            </p>
+            <div class="mt-6 flex justify-center gap-2">
+                <div class="h-1.5 w-12 bg-blue-600 rounded-full"></div>
+                <div class="h-1.5 w-4 bg-blue-300 rounded-full"></div>
+                <div class="h-1.5 w-4 bg-blue-300 rounded-full"></div>
+            </div>
+        </header>
+
+        <!-- Section 1: Penjelasan Mata -->
+        <section class="mb-20">
+            <h2 class="text-2xl font-bold text-slate-800 mb-8 flex items-center gap-3" data-aos="fade-right">
+                <span class="bg-indigo-600 text-white w-10 h-10 rounded-2xl flex items-center justify-center text-lg shadow-lg shadow-indigo-100 rotate-3">1</span>
+                Apa itu Mata?
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="info-card p-8 rounded-3xl shadow-sm relative overflow-hidden group" data-aos="zoom-in-up" data-aos-delay="100">
+                    <div class="absolute -right-4 -top-4 text-6xl opacity-5 group-hover:scale-110 transition-transform">👁️</div>
+                    <h3 class="font-bold text-indigo-700 mb-3 flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z" /><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd" /></svg>
+                        Definisi Mata
+                    </h3>
+                    <p class="text-slate-600 leading-relaxed">
+                        Mata adalah indra penglihatan yang berfungsi menerima rangsang cahaya. Dalam ilmu fisika, mata dianggap sebagai <b>alat optik</b> karena bekerja berdasarkan prinsip pembiasan cahaya oleh lensa untuk membentuk bayangan.
+                    </p>
+                </div>
+                <div class="info-card p-8 rounded-3xl shadow-sm relative overflow-hidden group" data-aos="zoom-in-up" data-aos-delay="300">
+                    <div class="absolute -right-4 -top-4 text-6xl opacity-5 group-hover:scale-110 transition-transform">⚙️</div>
+                    <h3 class="font-bold text-indigo-700 mb-3 flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M11.3 1.047a1 1 0 01.897.447l6 10A1 1 0 0117.31 13H13v7a1 1 0 01-1 1H8a1 1 0 01-1-1v-7H2.69a1 1 0 01-.894-1.447l6-10A1 1 0 018.682 1H11.3zM12 13V2.414L7.05 10.636 5.374 13H12z" clip-rule="evenodd" /></svg>
+                        Cara Kerja Mata
+                    </h3>
+                    <p class="text-slate-600 leading-relaxed">
+                        Cahaya memantul dari benda masuk ke mata melalui kornea, melewati pupil, dan dibiaskan oleh lensa mata sehingga jatuh tepat di retina. Saraf optik kemudian mengirimkan sinyal ini ke otak untuk diterjemahkan menjadi gambar.
+                    </p>
+                </div>
+            </div>
+            <div class="mt-8 p-6 bg-gradient-to-r from-blue-600 to-indigo-700 rounded-3xl shadow-xl shadow-blue-100 relative overflow-hidden" data-aos="flip-up">
+                <div class="absolute top-0 right-0 p-2 opacity-20 text-4xl">💡</div>
+                <p class="text-white text-sm font-medium leading-relaxed">
+                    <span class="bg-white text-blue-700 px-2 py-0.5 rounded mr-2 font-bold uppercase text-[10px]">Fakta Unik</span>
+                    Bayangan yang terbentuk di retina sebenarnya bersifat <b>nyata, terbalik, dan diperkecil</b>. Namun, otak kita memprosesnya sehingga kita melihat benda dalam posisi tegak.
+                </p>
+            </div>
+        </section>
+
+        <!-- Section 2: Anatomi -->
+        <section class="mb-20">
+            <h2 class="text-2xl font-bold text-slate-800 mb-10 flex items-center gap-3" data-aos="fade-right">
+                <span class="bg-blue-600 text-white w-10 h-10 rounded-2xl flex items-center justify-center text-lg shadow-lg shadow-blue-100 -rotate-3">2</span>
+                Eksplorasi Anatomi Mata
+            </h2>
+            <div class="flex flex-col lg:flex-row gap-12 items-center bg-white/50 p-8 rounded-[3rem] border border-white" data-aos="fade-up">
+                <div class="w-full lg:w-1/2 relative">
+                    <div class="absolute -top-10 -left-10 text-4xl opacity-20">🔬</div>
+                    <svg viewBox="0 0 400 300" class="w-full h-auto drop-shadow-2xl">
+                        <!-- Sklera -->
+                        <circle class="eye-part" data-name="Sklera" data-desc="Lapisan pelindung luar yang kuat dan berwarna putih. Memberikan struktur pada bola mata agar tetap bulat." cx="200" cy="150" r="100" fill="#ffffff" stroke="#cbd5e1" />
+                        <!-- Kornea -->
+                        <path class="eye-part" data-name="Kornea" data-desc="Bagian transparan di depan mata yang berfungsi sebagai jendela cahaya dan membantu pembiasan awal." d="M105,110 Q70,150 105,190" fill="rgba(186, 230, 253, 0.4)" stroke="#0ea5e9" />
+                        <!-- Iris -->
+                        <rect class="eye-part" data-name="Iris" data-desc="Otot berwarna yang mengontrol diameter pupil untuk mengatur jumlah cahaya yang masuk." x="125" y="100" width="10" height="40" rx="2" fill="#334155" />
+                        <rect class="eye-part" data-name="Iris" x="125" y="160" width="10" height="40" rx="2" fill="#334155" />
+                        <!-- Pupil -->
+                        <circle class="pulse-light" cx="130" cy="150" r="10" fill="#000000" />
+                        <!-- Lensa -->
+                        <ellipse class="eye-part" data-name="Lensa Mata" data-desc="Elemen fleksibel yang mengubah kecembungannya (daya akomodasi) untuk memfokuskan cahaya tepat ke retina." cx="155" cy="150" rx="12" ry="45" fill="#f0f9ff" stroke="#3b82f6" />
+                        <!-- Retina -->
+                        <path class="eye-part" data-name="Retina" data-desc="Layar peka cahaya di bagian belakang mata yang berisi jutaan sel saraf fotoreseptor (sel batang dan kerucut)." d="M260,65 A100,100 0 0,1 260,235" fill="none" stroke="#f43f5e" stroke-width="6" stroke-linecap="round" />
+                        <!-- Saraf Optik -->
+                        <path class="eye-part" data-name="Saraf Optik" data-desc="Kabel komunikasi yang mengirimkan impuls listrik dari retina menuju otak untuk diterjemahkan sebagai gambar." d="M300,140 L360,140 L360,160 L300,160 Z" fill="#fed7aa" />
+                    </svg>
+                </div>
+                <div class="w-full lg:w-1/2">
+                    <div id="infoBox" class="bg-white p-10 rounded-[2.5rem] shadow-xl border border-blue-50 min-h-[250px] flex flex-col justify-center relative overflow-hidden">
+                        <div class="absolute bottom-4 right-4 text-blue-50 text-6xl select-none font-black">INFO</div>
+                        <div id="placeholderText" class="text-center text-slate-400 relative z-10">
+                            <div class="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">🎯</div>
+                            <p class="font-bold text-slate-600 text-lg">Pilih bagian mata</p>
+                            <p class="text-sm">Klik pada diagram untuk detail fungsi</p>
+                        </div>
+                        <div id="actualContent" class="hidden relative z-10">
+                            <h3 id="infoTitle" class="text-3xl font-black text-blue-600 mb-4 tracking-tight"></h3>
+                            <p id="infoDesc" class="text-slate-600 text-lg leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Gangguan -->
+        <section class="mb-20">
+            <h2 class="text-2xl font-bold text-slate-800 mb-10 flex items-center gap-3" data-aos="fade-right">
+                <span class="bg-rose-500 text-white w-10 h-10 rounded-2xl flex items-center justify-center text-lg shadow-lg shadow-rose-100 rotate-12">3</span>
+                Macam-Macam Gangguan Mata
+            </h2>
+            <div class="defect-grid">
+                <!-- Miopi -->
+                <div class="bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100 hover:shadow-md transition-shadow" data-aos="fade-up" data-aos-delay="100">
+                    <div class="flex items-center gap-2 mb-3">
+                        <div class="w-2 h-2 rounded-full bg-blue-500"></div>
+                        <h3 class="font-bold text-slate-800">Miopi (Rabun Jauh)</h3>
+                    </div>
+                    <canvas id="miopiCanvas" height="180"></canvas>
+                    <p class="text-xs text-slate-500 mt-4 leading-relaxed">Bayangan jatuh di <b>depan retina</b>. Dibantu lensa <b>cekung (-)</b> agar cahaya menyebar sebelum masuk.</p>
+                </div>
+                <!-- Hipermetropi -->
+                <div class="bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100 hover:shadow-md transition-shadow" data-aos="fade-up" data-aos-delay="200">
+                    <div class="flex items-center gap-2 mb-3">
+                        <div class="w-2 h-2 rounded-full bg-rose-500"></div>
+                        <h3 class="font-bold text-slate-800">Hipermetropi</h3>
+                    </div>
+                    <canvas id="hipermetropiCanvas" height="180"></canvas>
+                    <p class="text-xs text-slate-500 mt-4 leading-relaxed">Bayangan jatuh di <b>belakang retina</b>. Dibantu lensa <b>cembung (+)</b> untuk mengumpulkan cahaya.</p>
+                </div>
+                <!-- Presbiopi -->
+                <div class="bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100 hover:shadow-md transition-shadow" data-aos="fade-up" data-aos-delay="300">
+                    <div class="flex items-center gap-2 mb-3">
+                        <div class="w-2 h-2 rounded-full bg-amber-500"></div>
+                        <h3 class="font-bold text-slate-800">Presbiopi (Mata Tua)</h3>
+                    </div>
+                    <canvas id="presbiopiCanvas" height="180"></canvas>
+                    <p class="text-xs text-slate-500 mt-4 leading-relaxed">Lensa kehilangan elastisitas karena usia. Biasanya membutuhkan lensa <b>bifokal</b>.</p>
+                </div>
+                <!-- Astigmatisme -->
+                <div class="bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100 hover:shadow-md transition-shadow" data-aos="fade-up" data-aos-delay="400">
+                    <div class="flex items-center gap-2 mb-3">
+                        <div class="w-2 h-2 rounded-full bg-indigo-500"></div>
+                        <h3 class="font-bold text-slate-800">Astigmatisme</h3>
+                    </div>
+                    <canvas id="astigmatismeCanvas" height="180"></canvas>
+                    <p class="text-xs text-slate-500 mt-4 leading-relaxed">Kornea tidak rata, fokus cahaya terpencar. Dibantu lensa khusus <b>silindris</b>.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Game -->
+        <section class="mb-20">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 flex items-center gap-3" data-aos="fade-right">
+                <span class="bg-emerald-500 text-white w-10 h-10 rounded-2xl flex items-center justify-center text-lg shadow-lg shadow-emerald-100 -rotate-12">4</span>
+                Klinik Optik Interaktif
+            </h2>
+            <div class="bg-slate-900 p-6 md:p-10 rounded-[3rem] border-[8px] border-slate-800 shadow-2xl relative overflow-hidden" data-aos="zoom-in">
+                <!-- Dekorasi Game -->
+                <div class="absolute top-4 right-10 text-emerald-500/20 text-8xl font-black select-none pointer-events-none">GAME</div>
+                
+                <div class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
+                    <div class="bg-slate-800/50 p-4 rounded-2xl border border-slate-700 backdrop-blur-sm" data-aos="fade-down" data-aos-delay="200">
+                        <h3 class="text-emerald-400 font-black uppercase text-xs tracking-widest mb-1">Status Pasien</h3>
+                        <div class="flex items-center gap-3">
+                            <span id="patientStatus" class="text-xl font-bold text-white">Miopi</span>
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        </div>
+                        <p class="text-slate-400 text-sm italic mt-2" id="patientQuote">"Dunia terlihat sangat kabur jika saya melihat ke depan..."</p>
+                    </div>
+                    <button onclick="startGame()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-900 px-8 py-3 rounded-2xl font-black shadow-lg shadow-emerald-500/20 transition-all hover:scale-105 active:scale-95" data-aos="fade-left" data-aos-delay="400">
+                        PASIEN BARU
+                    </button>
+                </div>
+
+                <div class="game-screen shadow-inner">
+                    <canvas id="gameCanvas" width="800" height="400"></canvas>
+                </div>
+
+                <div class="mt-10 relative z-10">
+                    <p class="text-center font-black text-slate-400 text-xs uppercase tracking-[0.3em] mb-6">Laboratorium Lensa</p>
+                    <div class="flex flex-wrap justify-center gap-6">
+                        <button onclick="applyLens('none')" id="btnNone" class="btn-lens bg-slate-800 text-slate-300 px-8 py-4 rounded-2xl font-bold active">Reset</button>
+                        <button onclick="applyLens('concave')" id="btnConcave" class="btn-lens bg-slate-800 text-blue-400 px-8 py-4 rounded-2xl font-bold">Cekung (-)</button>
+                        <button onclick="applyLens('convex')" id="btnConvex" class="btn-lens bg-slate-800 text-rose-400 px-8 py-4 rounded-2xl font-bold">Cembung (+)</button>
+                    </div>
+                </div>
+                
+                <div id="gameFeedback" class="mt-8 text-center hidden">
+                    <div class="inline-block px-8 py-4 rounded-full bg-emerald-500/10 border-2 border-emerald-500 text-emerald-400 font-black animate-bounce">
+                        <span id="feedbackText">Luar biasa! Penglihatan kembali normal.</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: Informasi Tambahan (Retina) -->
+        <section class="mb-10 relative">
+            <div class="absolute -top-10 -right-4 float-decoration">
+                <span class="text-5xl">🔭</span>
+            </div>
+            <h2 class="text-2xl font-bold text-slate-800 mb-10 flex items-center gap-3" data-aos="fade-right">
+                <span class="bg-amber-500 text-white w-10 h-10 rounded-2xl flex items-center justify-center text-lg shadow-lg shadow-amber-100 rotate-6">5</span>
+                Informasi Mendalam: Retina
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                <!-- Penjelasan Retina & Proses Bayangan -->
+                <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border border-amber-50 relative overflow-hidden group" data-aos="fade-right">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-amber-50 rounded-bl-full -mr-12 -mt-12 transition-all group-hover:w-32 group-hover:h-32"></div>
+                    <h3 class="font-bold text-amber-600 mb-6 flex items-center gap-2 relative z-10">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" /></svg>
+                        Bagaimana Retina Bekerja?
+                    </h3>
+                    <div class="relative z-10">
+                        <p class="text-slate-600 leading-relaxed mb-6">
+                            <b>Retina</b> adalah lapisan jaringan tipis yang melapisi bagian belakang mata. Ia berfungsi sebagai "layar" yang menangkap cahaya. Di dalamnya terdapat sel fotoreseptor: 
+                            <ul class="list-none mt-4 space-y-3">
+                                <li class="flex items-start gap-2 text-sm bg-slate-50 p-3 rounded-xl">
+                                    <span class="text-amber-500 mt-1">✦</span>
+                                    <span><b>Sel Batang:</b> Sangat sensitif terhadap cahaya redup, membantu kita melihat di malam hari.</span>
+                                </li>
+                                <li class="flex items-start gap-2 text-sm bg-slate-50 p-3 rounded-xl">
+                                    <span class="text-amber-500 mt-1">✦</span>
+                                    <span><b>Sel Kerucut:</b> Berfungsi mendeteksi jutaan spektrum warna dan detail yang sangat tajam.</span>
+                                </li>
+                            </ul>
+                        </p>
+                        <p class="text-slate-600 text-sm leading-relaxed border-t pt-4 border-dashed border-amber-200">
+                            <b>Proses Bayangan:</b> Cahaya difokuskan lensa tepat ke permukaan retina, di mana energi foton diubah menjadi impuls bioelektrik untuk dikirim ke sistem saraf pusat.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Mengapa Terbalik & Mengapa Tegak -->
+                <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border border-blue-50 relative overflow-hidden" data-aos="fade-left">
+                    <h3 class="font-bold text-blue-600 mb-6 flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor"><path d="M17.414 2.586a2 2 0 00-2.828 0L7 10.172V13h2.828l7.586-7.586a2 2 0 000-2.828z" /><path fill-rule="evenodd" d="M2 6a2 2 0 012-2h4a1 1 0 010 2H4v10h10v-4a1 1 0 112 0v4a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" clip-rule="evenodd" /></svg>
+                        Fenomena Bayangan Terbalik
+                    </h3>
+                    <div class="space-y-6 text-sm">
+                        <div class="bg-gradient-to-br from-slate-50 to-white p-5 rounded-3xl border border-slate-100">
+                            <p class="font-black text-slate-800 uppercase tracking-tighter mb-2">Hukum Optika</p>
+                            <p class="text-slate-600 leading-relaxed italic">
+                                Lensa mata adalah lensa cembung. Cahaya dari atas objek dibiaskan ke bawah retina, menciptakan bayangan yang <b>nyata, terbalik, dan diperkecil</b>.
+                            </p>
+                        </div>
+                        <div class="pt-2">
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="w-8 h-8 bg-blue-600 text-white rounded-lg flex items-center justify-center font-bold">🧠</span>
+                                <p class="font-bold text-slate-700">Kekuatan Otak</p>
+                            </div>
+                            <p class="text-slate-600 leading-relaxed pl-10">
+                                Otak melalui <i>Visual Cortex</i> secara cerdas memproses sinyal listrik dari retina dan "memutar balik" informasi tersebut secara instan. Hasilnya, kita melihat dunia dalam posisi tegak tanpa jeda waktu.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer Hiasan -->
+        <footer class="mt-24 pb-4" data-aos="fade-up">
+            <div class="flex flex-col items-center gap-6">
+                <div class="flex items-center gap-4 text-slate-300">
+                    <div class="h-px w-20 bg-gradient-to-r from-transparent to-slate-300"></div>
+                    <div class="flex gap-2">
+                        <div class="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></div>
+                        <div class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse" style="animation-delay: 0.2s"></div>
+                        <div class="w-2 h-2 rounded-full bg-rose-400 animate-pulse" style="animation-delay: 0.4s"></div>
+                    </div>
+                    <div class="h-px w-20 bg-gradient-to-l from-transparent to-slate-300"></div>
+                </div>
+                <div class="text-center group cursor-default">
+                    <p class="text-slate-400 font-bold text-xs tracking-[0.5em] uppercase transition-colors group-hover:text-blue-500">
+                        Laboratorium Fisika Digital
+                    </p>
+                    <p class="text-[10px] text-slate-300 mt-2 font-medium">
+                        ✦ Eksplorasi Optik • Simulasi Interaktif • Media Pembelajaran ✦
+                    </p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Script AOS Animasi -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // Inisialisasi AOS
+        AOS.init({
+            duration: 800,
+            easing: 'ease-in-out',
+            once: true,
+            mirror: false
+        });
+
+        // Anatomi Info Handling
+        const eyeParts = document.querySelectorAll('.eye-part');
+        const infoBox = document.getElementById('infoBox');
+        const placeholder = document.getElementById('placeholderText');
+        const content = document.getElementById('actualContent');
+        const infoTitle = document.getElementById('infoTitle');
+        const infoDesc = document.getElementById('infoDesc');
+
+        eyeParts.forEach(part => {
+            part.addEventListener('click', () => {
+                const name = part.getAttribute('data-name');
+                const desc = part.getAttribute('data-desc');
+                if(!name) return;
+                placeholder.classList.add('hidden');
+                content.classList.remove('hidden');
+                infoTitle.innerText = name;
+                infoDesc.innerText = desc;
+                
+                // Animasi kecil saat info diklik
+                infoBox.classList.add('scale-[1.02]');
+                setTimeout(() => infoBox.classList.remove('scale-[1.02]'), 200);
+            });
+        });
+
+        // Drawing Defect Previews
+        function drawStaticDefect(canvasId, mode) {
+            const c = document.getElementById(canvasId);
+            if(!c) return;
+            const ctx = c.getContext('2d');
+            const w = c.width;
+            const h = c.height;
+
+            ctx.clearRect(0,0,w,h);
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(0,0,w,h);
+
+            ctx.beginPath();
+            ctx.arc(w-70, h/2, 50, 0, Math.PI*2);
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.ellipse(w-120, h/2, 6, 30, 0, 0, Math.PI*2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(10, h/2-25);
+            ctx.lineTo(w-120, h/2-15);
+            
+            let focusX = w-70; 
+            if(mode === 'miopi') focusX = w-95;
+            if(mode === 'hiper') focusX = w-40;
+            if(mode === 'pres') {
+                focusX = w-50;
+                ctx.strokeStyle = '#94a3b8';
+            }
+            if(mode === 'asti') {
+                ctx.lineTo(w-85, h/2);
+                ctx.moveTo(10, h/2+25);
+                ctx.lineTo(w-120, h/2+15);
+                ctx.lineTo(w-60, h/2);
+                ctx.strokeStyle = '#f43f5e';
+                ctx.stroke();
+                return;
+            }
+
+            ctx.lineTo(focusX, h/2);
+            ctx.lineTo(w-120, h/2+15);
+            ctx.lineTo(10, h/2+25);
+            ctx.strokeStyle = mode === 'miopi' ? '#3b82f6' : (mode === 'hiper' ? '#f43f5e' : '#64748b');
+            ctx.stroke();
+        }
+
+        // GAME LOGIC
+        let currentPatient = 'miopi';
+        let currentLens = 'none';
+        const gameCanvas = document.getElementById('gameCanvas');
+        const gameCtx = gameCanvas.getContext('2d');
+
+        const patients = [
+            { id: 'miopi', label: 'Miopi (Rabun Jauh)', quote: 'Saya tidak bisa melihat papan tulis dengan jelas...', correct: 'concave' },
+            { id: 'hipermetropi', label: 'Hipermetropi (Rabun Dekat)', quote: 'Membaca buku membuat mata saya sangat lelah...', correct: 'convex' },
+            { id: 'normal', label: 'Mata Normal', quote: 'Saya rasa penglihatan saya baik-baik saja.', correct: 'none' }
+        ];
+
+        function startGame() {
+            currentPatient = patients[Math.floor(Math.random() * patients.length)];
+            currentLens = 'none';
+            document.getElementById('patientStatus').innerText = currentPatient.label;
+            document.getElementById('patientQuote').innerText = `"${currentPatient.quote}"`;
+            document.getElementById('gameFeedback').classList.add('hidden');
+            updateLensButtons();
+            renderGame();
+        }
+
+        function applyLens(lens) {
+            currentLens = lens;
+            updateLensButtons();
+            renderGame();
+
+            if(currentLens === currentPatient.correct) {
+                document.getElementById('gameFeedback').classList.remove('hidden');
+                document.getElementById('feedbackText').innerText = currentPatient.correct === 'none' ? 'Benar! Mata normal tidak membutuhkan lensa.' : 'Bagus! Fokus bayangan sekarang tepat berada di retina.';
+            } else {
+                document.getElementById('gameFeedback').classList.add('hidden');
+            }
+        }
+
+        function updateLensButtons() {
+            const btns = ['btnNone', 'btnConcave', 'btnConvex'];
+            const lensTypes = ['none', 'concave', 'convex'];
+            btns.forEach((id, idx) => {
+                const btn = document.getElementById(id);
+                if(lensTypes[idx] === currentLens) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+        }
+
+        function renderGame() {
+            const w = gameCanvas.width;
+            const h = gameCanvas.height;
+            gameCtx.clearRect(0,0,w,h);
+
+            gameCtx.fillStyle = '#0f172a';
+            gameCtx.fillRect(0,0,w,h);
+
+            gameCtx.strokeStyle = '#1e293b';
+            gameCtx.lineWidth = 1;
+            for(let i=0; i<w; i+=40) {
+                gameCtx.beginPath();
+                gameCtx.moveTo(i, 0); gameCtx.lineTo(i, h);
+                gameCtx.stroke();
+            }
+
+            gameCtx.strokeStyle = '#334155';
+            gameCtx.lineWidth = 3;
+            gameCtx.beginPath();
+            gameCtx.arc(w-150, h/2, 100, 0, Math.PI*2);
+            gameCtx.stroke();
+            
+            gameCtx.shadowBlur = 10;
+            gameCtx.shadowColor = '#f43f5e';
+            gameCtx.beginPath();
+            gameCtx.arc(w-150, h/2, 95, -Math.PI/2.5, Math.PI/2.5);
+            gameCtx.strokeStyle = '#f43f5e';
+            gameCtx.stroke();
+            gameCtx.shadowBlur = 0;
+
+            gameCtx.beginPath();
+            gameCtx.ellipse(w-240, h/2, 12, 50, 0, 0, Math.PI*2);
+            gameCtx.fillStyle = 'rgba(148, 163, 184, 0.2)';
+            gameCtx.fill();
+            gameCtx.strokeStyle = '#94a3b8';
+            gameCtx.stroke();
+
+            let focusOffset = 0;
+            if(currentPatient.id === 'miopi') focusOffset = -40;
+            if(currentPatient.id === 'hipermetropi') focusOffset = 40;
+
+            if(currentLens === 'concave') focusOffset += 40;
+            if(currentLens === 'convex') focusOffset -= 40;
+
+            const focusX = w - 150 + focusOffset;
+
+            if(currentLens !== 'none') {
+                gameCtx.strokeStyle = currentLens === 'concave' ? '#3b82f6' : '#f43f5e';
+                gameCtx.lineWidth = 4;
+                gameCtx.beginPath();
+                if(currentLens === 'concave') {
+                    gameCtx.moveTo(w-320, h/2-60); gameCtx.quadraticCurveTo(w-310, h/2, w-320, h/2+60);
+                    gameCtx.lineTo(w-340, h/2+60); gameCtx.quadraticCurveTo(w-330, h/2, w-340, h/2-60);
+                } else {
+                    gameCtx.ellipse(w-330, h/2, 12, 60, 0, 0, Math.PI*2);
+                }
+                gameCtx.closePath();
+                gameCtx.stroke();
+            }
+
+            const drawRay = (startH) => {
+                gameCtx.lineWidth = 2;
+                const isCorrect = Math.abs(focusX - (w-150)) < 5;
+                gameCtx.strokeStyle = isCorrect ? '#10b981' : '#f59e0b';
+                
+                if(isCorrect) {
+                    gameCtx.shadowBlur = 8;
+                    gameCtx.shadowColor = '#10b981';
+                }
+
+                gameCtx.beginPath();
+                gameCtx.moveTo(50, startH);
+                
+                let midX = w-240;
+                if(currentLens !== 'none') {
+                    midX = w-330;
+                    gameCtx.lineTo(midX, startH);
+                    let bend = currentLens === 'concave' ? -12 : 12;
+                    gameCtx.lineTo(w-240, startH + (startH > h/2 ? bend : -bend));
+                } else {
+                    gameCtx.lineTo(midX, startH);
+                }
+
+                gameCtx.lineTo(focusX, h/2);
+                gameCtx.stroke();
+                gameCtx.shadowBlur = 0;
+            };
+
+            drawRay(h/2 - 40);
+            drawRay(h/2 - 15);
+            drawRay(h/2 + 15);
+            drawRay(h/2 + 40);
+
+            gameCtx.fillStyle = '#64748b';
+            gameCtx.font = "bold 10px sans-serif";
+            gameCtx.fillText("RETINA", w-110, h/2 - 105);
+            gameCtx.fillText("LENSA", w-260, h/2 - 60);
+            if(currentLens !== 'none') {
+                gameCtx.fillStyle = currentLens === 'concave' ? '#3b82f6' : '#f43f5e';
+                gameCtx.fillText("KOREKSI", w-360, h/2 - 70);
+            }
+        }
+
+        window.onload = () => {
+            drawStaticDefect('miopiCanvas', 'miopi');
+            drawStaticDefect('hipermetropiCanvas', 'hiper');
+            drawStaticDefect('presbiopiCanvas', 'pres');
+            drawStaticDefect('astigmatismeCanvas', 'asti');
+            startGame();
+        };
+    </script>
+</body>
+</html>
